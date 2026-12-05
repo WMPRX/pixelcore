@@ -1,0 +1,250 @@
+[
+ {
+  "i": 1,
+  "mod": "island",
+  "v": "open",
+  "start": 0,
+  "frames": 183,
+  "dur": 7.625
+ },
+ {
+  "i": 2,
+  "mod": "cellblock",
+  "v": "walk",
+  "start": 7.64,
+  "frames": 241,
+  "dur": 10.041666666666666
+ },
+ {
+  "i": 3,
+  "mod": "cell",
+  "v": "calendar",
+  "start": 17.66,
+  "frames": 93,
+  "dur": 3.875
+ },
+ {
+  "i": 4,
+  "mod": "cell",
+  "v": "reveal",
+  "start": 21.56,
+  "frames": 225,
+  "dur": 9.375
+ },
+ {
+  "i": 5,
+  "mod": "table",
+  "v": "spoons",
+  "start": 30.92,
+  "frames": 209,
+  "dur": 8.708333333333334
+ },
+ {
+  "i": 6,
+  "mod": "island",
+  "v": "raft",
+  "start": 39.62,
+  "frames": 156,
+  "dur": 6.5
+ },
+ {
+  "i": 7,
+  "mod": "portrait",
+  "v": "morris",
+  "start": 46.14,
+  "frames": 152,
+  "dur": 6.333333333333333
+ },
+ {
+  "i": 8,
+  "mod": "portrait",
+  "v": "anglins",
+  "start": 52.44,
+  "frames": 199,
+  "dur": 8.291666666666666
+ },
+ {
+  "i": 9,
+  "mod": "tunnel",
+  "v": "crumble",
+  "start": 60.76,
+  "frames": 378,
+  "dur": 15.75
+ },
+ {
+  "i": 10,
+  "mod": "tunnel",
+  "v": "dig",
+  "start": 76.52,
+  "frames": 219,
+  "dur": 9.125
+ },
+ {
+  "i": 11,
+  "mod": "cell",
+  "v": "music",
+  "start": 85.62,
+  "frames": 237,
+  "dur": 9.875
+ },
+ {
+  "i": 12,
+  "mod": "table",
+  "v": "heads",
+  "start": 95.48,
+  "frames": 551,
+  "dur": 22.958333333333332
+ },
+ {
+  "i": 13,
+  "mod": "island",
+  "v": "far",
+  "start": 118.46,
+  "frames": 205,
+  "dur": 8.541666666666666
+ },
+ {
+  "i": 14,
+  "mod": "table",
+  "v": "raft",
+  "start": 126.98,
+  "frames": 434,
+  "dur": 18.083333333333332
+ },
+ {
+  "i": 15,
+  "mod": "cellblock",
+  "v": "lightsout",
+  "start": 145.08,
+  "frames": 163,
+  "dur": 6.791666666666667
+ },
+ {
+  "i": 16,
+  "mod": "cell",
+  "v": "bed",
+  "start": 151.86,
+  "frames": 135,
+  "dur": 5.625
+ },
+ {
+  "i": 17,
+  "mod": "tunnel",
+  "v": "crawl",
+  "start": 157.48,
+  "frames": 132,
+  "dur": 5.5
+ },
+ {
+  "i": 18,
+  "mod": "tunnel",
+  "v": "climb",
+  "start": 163.0,
+  "frames": 110,
+  "dur": 4.583333333333333
+ },
+ {
+  "i": 19,
+  "mod": "island",
+  "v": "launch",
+  "start": 167.6,
+  "frames": 109,
+  "dur": 4.541666666666667
+ },
+ {
+  "i": 20,
+  "mod": "cell",
+  "v": "roll",
+  "start": 172.12,
+  "frames": 201,
+  "dur": 8.375
+ },
+ {
+  "i": 21,
+  "mod": "cellblock",
+  "v": "siren",
+  "start": 180.52,
+  "frames": 154,
+  "dur": 6.416666666666667
+ },
+ {
+  "i": 22,
+  "mod": "island",
+  "v": "debris",
+  "start": 186.9,
+  "frames": 225,
+  "dur": 9.375
+ },
+ {
+  "i": 23,
+  "mod": "table",
+  "v": "file",
+  "start": 196.28,
+  "frames": 254,
+  "dur": 10.583333333333334
+ },
+ {
+  "i": 24,
+  "mod": "portrait",
+  "v": "flowers",
+  "start": 206.86,
+  "frames": 135,
+  "dur": 5.625
+ },
+ {
+  "i": 25,
+  "mod": "portrait",
+  "v": "farm",
+  "start": 212.52,
+  "frames": 235,
+  "dur": 9.791666666666666
+ },
+ {
+  "i": 26,
+  "mod": "portrait",
+  "v": "scan",
+  "start": 222.28,
+  "frames": 209,
+  "dur": 8.708333333333334
+ },
+ {
+  "i": 27,
+  "mod": "island",
+  "v": "storm",
+  "start": 231.0,
+  "frames": 123,
+  "dur": 5.125
+ },
+ {
+  "i": 28,
+  "mod": "cellblock",
+  "v": "closed",
+  "start": 236.12,
+  "frames": 177,
+  "dur": 7.375
+ },
+ {
+  "i": 29,
+  "mod": "island",
+  "v": "storm2",
+  "start": 243.52,
+  "frames": 144,
+  "dur": 6.0
+ },
+ {
+  "i": 30,
+  "mod": "portrait",
+  "v": "farm",
+  "start": 249.5,
+  "frames": 130,
+  "dur": 5.416666666666667
+ },
+ {
+  "i": 31,
+  "mod": "cell",
+  "v": "dawn",
+  "start": 254.9,
+  "frames": 266,
+  "dur": 11.083333333333334
+ }
+]
