@@ -1,0 +1,6 @@
+shots/
+clips/*.log
+clips/*.json
+clips/*.wav
+clips/list.txt
+clips/*.estimate.json
