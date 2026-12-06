@@ -6,9 +6,9 @@ import {
   bakeScene, keyLight, mergeEnv, shapeRect, shapeEdge, shapeFn, formFlat, formBevel, formRound, formRelief,
   paintSurface, patternOf, bakeOcclusion, Z, hash1, cycle, valueNoise,
 } from '../engine/pixelcore.js';
-import { W, H, S, px, NIGHT, STONE, MOSS, WARM, DENIM, NAVY, WOOD, SKIN, COL, palette, fades, DUR, ST, ease, lerp, prisoner } from '../kit.js';
+import { W, H, WIDE, S, px, NIGHT, STONE, MOSS, WARM, DENIM, NAVY, WOOD, SKIN, COL, palette, fades, DUR, ST, ease, lerp, prisoner } from '../kit.js';
 
-const GR = { x: Math.round(W * 0.2), y: Math.round(H * 0.36), w: Math.round(W * 0.6), h: Math.round(H * 0.22) };
+const GR = WIDE ? { x: Math.round(W / 2 - 81), y: Math.round(H * 0.3), w: 162, h: 106 } : { x: Math.round(W * 0.2), y: Math.round(H * 0.36), w: Math.round(W * 0.6), h: Math.round(H * 0.22) };
 
 export function make(app, v = 'crumble') {
   const close = v === 'crumble' || v === 'dig';

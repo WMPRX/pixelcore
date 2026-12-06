@@ -5,10 +5,10 @@ const [out, ...specs] = process.argv.slice(2);
 const port = process.env.PX_PORT || '8457', files = [];
 for (const [k, spec] of specs.entries()) {
   const [shot, v, t, d = "8", extra = ""] = spec.split(":");
-  const page = await openPx(`http://localhost:${port}/index.html?shot=${shot}&v=${v}&d=${d}&${extra}&q=low&paused=1&nohud=1&mute=1`, { timeout: 120000, width: 300, height: 520 });
+  const page = await openPx(`http://localhost:${port}/index.html?shot=${shot}&v=${v}&d=${d}&${extra}&q=low&paused=1&nohud=1&mute=1`, { timeout: 120000, width: 520, height: 520 });
   const u = await page.eval(`(() => { const p = window.__px; p.time(${t}); const r = p.renderer; r.captureSettle = false; r.settle(2); return r.captureDataURL('final'); })()`, { timeout: 120000 });
   if (page.errors.length) console.error(spec, page.errors.slice(0, 3).join('\n'));
-  const f = `/tmp/claude-0/s/298051624140/scratchpad/still_${k}.png`; fs.writeFileSync(f, Buffer.from(String(u).split(',')[1], 'base64')); files.push(f);
+  const f = `/tmp/claude-0/s/298051624140/scratchpad/still_${process.pid}_${k}.png`; fs.writeFileSync(f, Buffer.from(String(u).split(',')[1], 'base64')); files.push(f);
   await page.close();
 }
 const args = ['-v', 'error', '-y']; files.forEach((f) => args.push('-i', f));

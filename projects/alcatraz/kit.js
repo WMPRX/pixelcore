@@ -7,7 +7,10 @@ import {
   formPlane, hash1, valueNoise, OCC_CAST,
 } from './engine/pixelcore.js';
 
-export const W = 270, H = 480;
+const _q = new URLSearchParams(globalThis.location?.search || '');
+/** landscape (YouTube 16:9) when ?ar=wide, else the 9:16 Shorts frame */
+export const WIDE = _q.get('ar') === 'wide';
+export const W = WIDE ? 480 : 270, H = WIDE ? 270 : 480;
 export const DUR = Number(new URLSearchParams(globalThis.location?.search || '').get('d') || 6);
 export const S = setFrame(W, H), px = S.px;
 

@@ -6,7 +6,7 @@ import {
   bakeScene, keyLight, mergeEnv, shapeRect, shapePoly, shapeEdge, formFlat, formBevel, formRound, formPlane,
   paintSurface, patternOf, bakeOcclusion, Z, hash1, cycle, createKeyLoop, keyLoopAt,
 } from '../engine/pixelcore.js';
-import { W, H, S, px, NIGHT, STONE, MOSS, WARM, DENIM, NAVY, RUBBER, RED, WOOD, SKIN, COL, palette, fades, DUR, ST, ease, concrete, paintBars, prisoner, guard } from '../kit.js';
+import { W, H, WIDE, S, px, NIGHT, STONE, MOSS, WARM, DENIM, NAVY, RUBBER, RED, WOOD, SKIN, COL, palette, fades, DUR, ST, ease, concrete, paintBars, prisoner, guard } from '../kit.js';
 
 const FLOOR = Math.round(H * 0.9), TIER = px(92), CELLW = px(62);
 const tiers = [FLOOR - TIER, FLOOR - 2 * TIER - px(6), FLOOR - 3 * TIER - px(12)];   // top of each tier's cells
@@ -41,7 +41,7 @@ export function make(app, v = 'walk') {
       const B = ctx.layers.back;
       // the high wall over the tiers, skylight windows, roof trusses
       paintSurface(B, shapeRect(0, 0, W, tiers[2]), formFlat(), concrete(3, 6), { z: 0.66 });
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < (WIDE ? 5 : 3); i++) {
         const wx = px(14) + i * px(92), wy = px(16), ww = px(64), wh = tiers[2] - px(34);
         B.brush({ z: 0.655, occ: 0, mat: { unlit: true } });
         for (let y = wy; y < wy + wh; y++) for (let x = wx; x < wx + ww; x++) {
@@ -57,7 +57,7 @@ export function make(app, v = 'walk') {
       const L = ctx.layers.surface;
       for (let ti = 0; ti < 3; ti++) {
         const top = tiers[ti];
-        for (let ci = -1; ci < 5; ci++) paintCell(L, px(4) + ci * (CELLW + px(4)) + (ti % 2) * px(10), top, 40 + ti * 10 + ci, night);
+        for (let ci = -1; ci < (WIDE ? 10 : 5); ci++) paintCell(L, px(4) + ci * (CELLW + px(4)) + (ti % 2) * px(10), top, 40 + ti * 10 + ci, night);
         // the slab between tiers and the catwalk (with a rail in front of tiers 2 and 3)
         const slab = shapeRect(0, top + TIER - px(4), W, px(6));
         if (ti > 0) {
@@ -97,7 +97,7 @@ export function make(app, v = 'walk') {
       // hanging lamps over the floor; lights out steps them off one by one
       const nL = 4;
       for (let i = 0; i < nL; i++) {
-        const lx = px(34) + i * px(68), on = v === 'closed' ? false : v === 'lightsout' ? t < 2.2 + i * 0.45 : true;
+        const lx = WIDE ? Math.round(W * (i + 0.5) / nL) : px(34) + i * px(68), on = v === 'closed' ? false : v === 'lightsout' ? t < 2.2 + i * 0.45 : true;
         b.style(ST.prop); b.line(lx, 0, lx, lampsY - px(10), 1, STONE[2]);
         b.style(ST.propRound); b.ellipse(lx, lampsY - px(8), px(7), px(4), 0, STONE[4]);
         b.style(on ? ST.glow : ST.prop); b.rect(lx - 2, lampsY - px(5), 4, 2, on ? WARM[7] : STONE[3]);
@@ -107,7 +107,7 @@ export function make(app, v = 'walk') {
       // moonlight down through the skylights (in the air)
       r.fx.style({ blend: 'add', z: 0.6, lit: false });
       const dark = v === 'lightsout' ? ease(t, 2.2, 4) : v === 'closed' ? 0 : 0.3;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < (WIDE ? 5 : 3); i++) {
         const x0 = px(14) + i * px(92) + px(32);
         r.fx.band(x0, px(30), x0 + px(40), FLOOR, px(40), px(70), v === 'closed' ? 0xdfe4ea : 0x6c88b8, 0.05 + 0.08 * dark);
       }

@@ -5,14 +5,22 @@
 import numpy as np, os, subprocess, json, math
 from PIL import Image
 
-FPS = 24; OW, OH = 1080, 1920; IW, IH = 270, 480
+WIDE = os.environ.get('ASPECT') == 'wide'          # YouTube 16:9: the shots re-rendered at 480x270 (frames_w), 1920x1080 out
+FPS = 24
+OW, OH, IW, IH = (1920, 1080, 480, 270) if WIDE else (1080, 1920, 270, 480)
+FDIR = 'frames_w' if WIDE else 'frames'
+OUT = 'out/video_wide.mp4' if WIDE else 'out/video_dynamic.mp4'
 DELAY = 0.3; TOTAL = 266.0
 SHOTS = {s['i']: s for s in json.load(open('shots.json'))}
 
 # ---- the edit list: (narration start, shot, src t, zoom, centre from, centre to, extras)
 C = []
 def cut(t, shot, src, z=4, c0=(135, 240), c1=None, **k):
-    C.append(dict(t=t, shot=shot, src=src, z=z, c0=c0, c1=c1 or c0, **k))
+    c1 = c1 or c0
+    if WIDE:                                           # centres were framed on the 270x480 shots: carry them over as fractions
+        if 'w' in k: c0, c1 = k['w']
+        else: c0, c1 = [(x / 270 * 480, y / 480 * 270) for x, y in (c0, c1)]
+    C.append(dict(t=t, shot=shot, src=src, z=z, c0=c0, c1=c1, **k))
 
 cut(0.00, 27, 0.2, 6, (135, 360), (135, 300), flash=1, shake=[(0.0, 10)], text=None)
 cut(1.76, 1, 0.3, 5, (135, 380), (135, 320))
@@ -148,6 +156,15 @@ for i, c in enumerate(C):
 os.makedirs('out', exist_ok=True)
 json.dump(_cuts, open('out/cuts.json', 'w'))
 if os.environ.get('CUTS_ONLY'): raise SystemExit
+if os.environ.get('NEED_ONLY'):                        # which source frames the edit reads, per shot (to render only those)
+    need = {}
+    for f in range(int(round(TOTAL * FPS))):
+        T = f / FPS - DELAY; ci = max(i for i, c in enumerate(C) if c['t'] <= T or i == 0); c = C[ci]
+        lt = T - (c['t'] if ci else -DELAY); n = SHOTS[c['shot']]['frames']
+        i = max(3, min(n - 4, int(round((c['src'] + max(0, lt) * c.get('speed', 1.0)) * FPS))))
+        need.setdefault(c['shot'], set()).add(i)
+    for k, v in need.items(): open(f'out/need_s{k:02d}.txt', 'w').write(' '.join(map(str, sorted(v))))
+    print(sum(len(v) for v in need.values()), 'frames needed'); raise SystemExit
 
 # ---- a 5x7 pixel font for the beat numerals and the title
 G = {
@@ -203,13 +220,13 @@ def src_frame(shot, t):
     key = (shot, i)
     if key not in cache:
         if len(cache) > 64: cache.clear()
-        cache[key] = np.asarray(Image.open(f'frames/s{shot:02d}/f{i:05d}.png').convert('RGB'))
+        cache[key] = np.asarray(Image.open(f'{FDIR}/s{shot:02d}/f{i:05d}.png').convert('RGB'))
     return cache[key]
 
 def ease(k): k = min(1, max(0, k)); return k * k * (3 - 2 * k)
 
 proc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
-                         '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', 'out/video_dynamic.mp4'], stdin=subprocess.PIPE)
+                         '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
 NF = int(round(TOTAL * FPS))
 ci = 0
 for f in range(NF):
@@ -251,9 +268,9 @@ for f in range(NF):
         s, ts, dur, ty = tx; u = lt - ts
         if 0 <= u < dur:
             base = 22 if len(s) <= 4 else 16 if len(s) <= 5 else 22 if s == 'ALCATRAZ' and False else 14
-            sc = base + (8 if u < 2 / FPS else 4 if u < 4 / FPS else 0)
+            sc = (base + (8 if u < 2 / FPS else 4 if u < 4 / FPS else 0)) * (2 if WIDE and len(s) <= 5 else 3 if WIDE else 2) // 2
             j = (int(10 * (1 - u / 0.35) * math.sin(u * 90)) if u < 0.35 else 0)
-            draw_text(img, s, ty * 4, sc, (j, -j // 2))
+            draw_text(img, s, (ty / 480 * OH) if WIDE else ty * 4, sc, (j, -j // 2))
     # a quiet vignette-free frame edge: nothing. End: fade to black over the last second
     if T > TOTAL - DELAY - 1.0:
         a = min(1.0, (T - (TOTAL - DELAY - 1.0)))

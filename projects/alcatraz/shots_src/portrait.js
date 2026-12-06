@@ -5,7 +5,7 @@ import {
   bakeScene, keyLight, mergeEnv, shapeRect, shapePoly, shapeFn, formFlat, formBevel, formRound, formPlane, formRelief,
   paintSurface, patternOf, bakeOcclusion, Z, hash1, cycle, FONT_BOLD, FONT_UI, stampText, scaleFont, VIEWS, valueNoise,
 } from '../engine/pixelcore.js';
-import { W, H, S, px, NIGHT, STONE, MOSS, WARM, DENIM, NAVY, WOOD, SKIN, HAIR, PAPER, RUBBER, RED, LEAF, SUN, FLOWER, COL, palette, fades, DUR, ST, ease, lerp, prisoner } from '../kit.js';
+import { W, H, WIDE, S, px, NIGHT, STONE, MOSS, WARM, DENIM, NAVY, WOOD, SKIN, HAIR, PAPER, RUBBER, RED, LEAF, SUN, FLOWER, COL, palette, fades, DUR, ST, ease, lerp, prisoner } from '../kit.js';
 
 const OUT = new Float64Array(2);
 const fq = (n) => Math.round(px(n) * 2);
@@ -52,15 +52,16 @@ export function make(app, v = 'morris') {
       }
       if (v === 'flowers') {
         paintSurface(L, shapeRect(0, 0, W, Math.round(H * 0.8)), formFlat(), { ramp: WOOD, body: 4, pattern: patternOf('boards', { along: 'u', cell: px(14), seed: 2 }), wear: 0.3, occ: 0, seed: 2 }, { z: Z.WALL });
-        const d = shapeRect(Math.round(W * 0.25), px(40), Math.round(W * 0.5), Math.round(H * 0.8) - px(40));
+        const DW = WIDE ? 104 : Math.round(W * 0.5), DX = Math.round(W / 2 - DW / 2);
+        const d = shapeRect(DX, px(40), DW, Math.round(H * 0.8) - px(40));
         paintSurface(L, d, formBevel(d, { width: 4 }), { ramp: STONE, body: 11, pattern: patternOf('panels', { cell: [px(50), px(90)], seed: 3 }), occ: 0, seed: 3 }, { z: Z.WALL - 0.01 });
-        L.brush({ z: Z.WALL - 0.02, occ: 0 }); L.rect(Math.round(W * 0.66), Math.round(H * 0.48), px(8), px(8), WARM[4]);
+        L.brush({ z: Z.WALL - 0.02, occ: 0 }); L.rect(DX + Math.round(DW * 0.82), Math.round(H * 0.48), px(8), px(8), WARM[4]);
         const fl = shapeRect(0, Math.round(H * 0.8), W, H);
         paintSurface(L, fl, formPlane({ origin: [W / 2, H], horizon: Math.round(H * 0.6), pitch: 70 }), { ramp: WOOD, body: 3, pattern: patternOf('boards', { along: 'u', cell: px(20), seed: 4 }), occ: 255, seed: 4 }, { z: Z.SURFACE });
-        const mat = shapeRect(Math.round(W * 0.22), Math.round(H * 0.82), Math.round(W * 0.56), px(30));
+        const mat = shapeRect(DX - Math.round(DW * 0.06), Math.round(H * 0.82), Math.round(DW * 1.12), px(30));
         paintSurface(L, mat, formFlat(), { ramp: RED, body: 1, pattern: patternOf('weave', { cell: px(4), seed: 5 }), occ: 0, seed: 5 }, { z: Z.SURFACE - 0.01 });
         // potted plants either side
-        for (const x of [px(34), W - px(34)]) {
+        for (const x of WIDE ? [DX - px(40), DX + DW + px(40)] : [px(34), W - px(34)]) {
           paintSurface(L, shapeRect(x - px(16), Math.round(H * 0.72), px(32), px(36)), formRound({ of: 'cylinder', box: [x - px(16), Math.round(H * 0.72), px(32), px(36)] }), { ramp: WOOD, body: 4, occ: 0, seed: 7 }, { z: Z.PROP });
           for (let i = 0; i < 9; i++) { L.brush({ z: Z.PROP - 0.01, occ: 0 }); L.ellipse(x + Math.round((hash1(i, x) - 0.5) * px(40)), Math.round(H * 0.72) - px(10) - Math.round(hash1(i, 2) * px(40)), px(9), px(5), LEAF[2 + (i % 3)]); }
         }
