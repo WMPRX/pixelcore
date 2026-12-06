@@ -27,16 +27,17 @@ def add(x, at, gain=1.0, pan=0.0):
     L[i:i + len(x)] += x * gain * (1 - pan) ** 0.5 / 1.0
     R[i:i + len(x)] += x * gain * (1 + pan) ** 0.5 / 1.0
 
-shots = json.load(open('shots.json'))
-bay = [(s['start'], s['start'] + s['dur']) for s in shots if s['mod'] == 'island']
+shots = {x['i']: x for x in json.load(open('shots.json'))}
+cuts = json.load(open('out/cuts.json'))                         # the dynamic edit (tools/edit.py), video time
+bay = [(c['start'], c['end']) for c in cuts if shots[c['shot']]['mod'] == 'island']
 
 # ---- ocean: brown noise with slow swells, only on the bay shots (and faint under the final cell)
 ocean = shaped_noise(N, 2.0, 30, 2500, 3)
 swell = 0.6 + 0.4 * np.sin(2 * np.pi * t / 7.3) * np.sin(2 * np.pi * t / 3.1 + 1)
 oe = np.zeros(N)
-for a, b in bay: oe = np.maximum(oe, env(a, b, 0.4))
+for a, b in bay: oe = np.maximum(oe, env(a - 0.05, b + 0.05, 0.08))
 storm = env(231, 236.12, 0.3) + env(243.52, 249.5, 0.3)
-o = ocean * swell * (oe * 0.16 + storm * 0.12)
+o = ocean * swell * (oe * 0.16 + storm * 0.06)
 L += o; R += np.roll(o, 900)
 
 # ---- room tone in the cellhouse: dark hum
@@ -86,21 +87,33 @@ def thump(f, dur, decay):
     return np.sin(2 * np.pi * f * x * (1 - 0.3 * x / dur)) * np.exp(-x / decay)
 
 slam = burst(1.6, 80, 3000, 0.25, 9) * 0.8 + thump(60, 1.6, 0.25)
-add(slam, 7.64 + 7.75, 0.35)                                     # the gate in the walk shot
-add(burst(0.25, 2000, 9000, 0.03, 11), 46.14, 0.15); add(burst(0.25, 2000, 9000, 0.03, 12), 52.44, 0.15)   # flashes
-for k in range(int(9.1 / 0.7)): add(burst(0.18, 1500, 7000, 0.05, 20 + k), 76.52 + k * 0.7 + 0.25, 0.05)   # the spoon scraping
-for k in range(int(5.0 / 0.25)): add(burst(0.08, 300, 2000, 0.02, 40 + k), 95.48 + k * 0.2 + 0.1, 0.035)   # kneading
-add(burst(6.0, 3000, 12000, 3.5, 13) * env(0, 6, 0.6)[:int(6 * SR)], 133.0, 0.05)                          # steam hiss
-for k in range(int(5.5 / 0.63)): add(burst(0.4, 150, 1200, 0.12, 60 + k), 139.1 + k * 0.63, 0.06)          # bellows
-for i in range(4): add(thump(90, 0.6, 0.08) + burst(0.6, 200, 2000, 0.05, 70 + i), 145.08 + 2.2 + i * 0.45, 0.25)   # lights off
-add(thump(140, 0.5, 0.1), 172.12 + 4.05, 0.3)                    # the head hits the floor
-for k in range(6): add(thump(220 - k * 15, 0.25, 0.05), 172.12 + 4.3 + k * 0.28, 0.12 * (1 - k / 7))         # and rolls
+add(slam, 16.46, 0.35)                                            # the gate
+add(burst(0.25, 2000, 9000, 0.03, 11), 46.5, 0.15); add(burst(0.25, 2000, 9000, 0.03, 12), 52.78, 0.15)   # camera flashes
+for k in range(int(9.1 / 0.7)): add(burst(0.18, 1500, 7000, 0.05, 20 + k), 76.86 + k * 0.7 + 0.25, 0.05)   # the spoon scraping
+for k in range(7): add(burst(0.08, 300, 2000, 0.02, 40 + k), 105.3 + k * 0.2, 0.035)                       # kneading
+add(burst(6.0, 3000, 12000, 3.5, 13) * env(0, 6, 0.6)[:int(6 * SR)], 133.7, 0.05)                          # steam hiss
+for k in range(6): add(burst(0.4, 150, 1200, 0.12, 60 + k), 141.6 + k * 0.63, 0.06)                        # bellows
+for i in range(4): add(thump(90, 0.6, 0.08) + burst(0.6, 200, 2000, 0.05, 70 + i), 149.36 + i * 0.45, 0.25)   # lights off
+add(thump(140, 0.5, 0.1), 176.47, 0.3)                            # the head hits the floor
+for k in range(6): add(thump(220 - k * 15, 0.25, 0.05), 176.72 + k * 0.28, 0.12 * (1 - k / 7))             # and rolls
 sir_t = np.arange(int(6.6 * SR)) / SR
 siren = np.sin(2 * np.pi * np.cumsum(700 + 350 * np.sin(2 * np.pi * sir_t / 1.5)) / SR) * env(0, 6.4, 0.2)[:len(sir_t)]
-add(siren, 180.5, 0.07); add(np.roll(siren, 3000), 180.5, 0.04, 0.5)
-add(slam * 0.7, 196.28 + 4.6, 0.3)                                # the stamp
-for k in range(14): add(np.sin(2 * np.pi * 1320 * np.arange(int(0.06 * SR)) / SR) * 0.5, 223.3 + k * 0.5, 0.03)   # scan beeps
-add(np.sin(2 * np.pi * 880 * np.arange(int(0.5 * SR)) / SR) * np.exp(-np.arange(int(0.5 * SR)) / (0.2 * SR)), 229.8, 0.05)
+add(siren, 180.86, 0.07); add(np.roll(siren, 3000), 180.86, 0.04, 0.5)
+add(slam * 0.7, 204.38, 0.3)                                      # the stamp
+for k in range(14): add(np.sin(2 * np.pi * 1320 * np.arange(int(0.06 * SR)) / SR) * 0.5, 223.34 + k * 0.45, 0.03)   # scan beeps
+add(np.sin(2 * np.pi * 880 * np.arange(int(0.5 * SR)) / SR) * np.exp(-np.arange(int(0.5 * SR)) / (0.2 * SR)), 229.74, 0.06)
+
+# ---- the edit's own punctuation: a soft whoosh into every cut, a sub-boom on every hit (shake / flash / title slam)
+whoosh = burst(0.35, 400, 6000, 0.2, 90)
+whoosh *= np.clip(np.arange(len(whoosh)) / (0.25 * SR), 0, 1) ** 2
+named = [16.46, 46.5, 52.78, 149.36, 176.47, 180.86, 204.38]
+for i, c in enumerate(cuts[1:]):
+    add(whoosh, max(0, c['start'] - 0.3), 0.025, 0.4 if i % 2 else -0.4)
+boom = thump(48, 1.2, 0.35); boom[:int(0.5 * SR)] += burst(0.5, 60, 1500, 0.06, 91) * 0.6
+for c in cuts:
+    for h in c['hits']:
+        if any(abs(h - n) < 0.2 for n in named): continue
+        add(boom, h, 0.22)
 
 # accordion: a slow waltz in the music-hour shot (reedy saw with tremolo)
 def reed(f, dur):
