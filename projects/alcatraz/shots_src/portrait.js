@@ -113,8 +113,8 @@ export function make(app, v = 'morris') {
         // the camera flash
         const fl = t < 0.35 ? 1 - t / 0.35 : 0;
         if (fl > 0) { r.fx.style({ blend: 'add', z: 0, lit: false }); r.fx.rect(0, 0, W, H, 0xffffff, Math.round(fl * 6) / 6 * 0.8); }
-        if (v === 'morris' && t < 2.2) { b.style(ST.front); b.rect(W - px(124), px(44), px(116), px(34), STONE[12]); }   // IQ 133 appears at 2.2 s
-        else if (v === 'morris' && t < 2.5) { r.fx.style({ blend: 'add', z: 0, lit: false }); r.fx.rect(W - px(124), px(44), px(116), px(34), 0xffffff, 0.4); }
+        if (v === 'morris' && t < 2.2) { b.style(ST.front); b.rect(W - px(WIDE ? 160 : 124), px(44), px(WIDE ? 152 : 116), px(34), STONE[12]); }   // IQ 133 appears at 2.2 s
+        else if (v === 'morris' && t < 2.5) { r.fx.style({ blend: 'add', z: 0, lit: false }); r.fx.rect(W - px(WIDE ? 160 : 124), px(44), px(WIDE ? 152 : 116), px(34), 0xffffff, 0.4); }
       }
       if (photo) {
         // two men in sunglasses, smiling, cut off at the photo's edge (drawn inside it)
