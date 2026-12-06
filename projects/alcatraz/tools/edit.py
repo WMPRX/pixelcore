@@ -20,6 +20,8 @@ def cut(t, shot, src, z=4, c0=(135, 240), c1=None, **k):
     if WIDE:                                           # centres were framed on the 270x480 shots: carry them over as fractions
         if 'w' in k: c0, c1 = k['w']
         else: c0, c1 = [(x / 270 * 480, y / 480 * 270) for x, y in (c0, c1)]
+        z = k.pop('wz', {4: 4, 5: 5, 6: 5, 8: 6}[z])     # the wide frame is short: tight vertical crops would lose the subject
+        if 'punch' in k: k['punch'] = (k['punch'][0], {5: 5, 6: 6, 8: 6}[k['punch'][1]])
     C.append(dict(t=t, shot=shot, src=src, z=z, c0=c0, c1=c1, **k))
 
 cut(0.00, 27, 0.2, 6, (135, 360), (135, 300), flash=1, shake=[(0.0, 10)], text=None)
@@ -225,11 +227,17 @@ def src_frame(shot, t):
 
 def ease(k): k = min(1, max(0, k)); return k * k * (3 - 2 * k)
 
-proc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
+PREVIEW = os.environ.get('PREVIEW')                 # PREVIEW=<dir>: one still per cut (its middle) instead of the film
+if PREVIEW:
+    os.makedirs(PREVIEW, exist_ok=True)
+    FRAMES = [int(((C[i]['t'] if i else -DELAY) + ((C[i + 1]['t'] if i + 1 < len(C) else END) - (C[i]['t'] if i else -DELAY)) * 0.6 + DELAY) * FPS) for i in range(len(C))]
+    ONLY = os.environ.get('SHOTS')
+    if ONLY: FRAMES = [f for i, f in enumerate(FRAMES) if str(C[i]['shot']) in ONLY.split(',')]
+proc = None if PREVIEW else subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
                          '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
 NF = int(round(TOTAL * FPS))
 ci = 0
-for f in range(NF):
+for f in (FRAMES if PREVIEW else range(NF)):
     T = f / FPS - DELAY                                            # narration time
     while ci + 1 < len(C) and C[ci + 1]['t'] <= T: ci += 1
     c = C[ci]; t0 = c['t'] if ci > 0 else -DELAY
@@ -275,7 +283,8 @@ for f in range(NF):
     if T > TOTAL - DELAY - 1.0:
         a = min(1.0, (T - (TOTAL - DELAY - 1.0)))
         img = (img.astype(np.float32) * (1 - a)).astype(np.uint8)
+    if PREVIEW: Image.fromarray(img).resize((OW // 4, OH // 4)).save(f'{PREVIEW}/c{ci:03d}_s{c["shot"]:02d}.png'); continue
     proc.stdin.write(img.tobytes())
     if f % 480 == 0: print('frame', f, 'cut', ci, flush=True)
-proc.stdin.close(); proc.wait()
+if proc: proc.stdin.close(); proc.wait()
 print('cuts', len(C), 'avg', round(TOTAL / len(C), 2), 's')
